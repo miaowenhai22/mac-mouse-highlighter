@@ -5,6 +5,13 @@ All notable changes to Mac Cursor Highlighter Thingy will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Refresh stationary highlights after display changes and re-enabling.
+- Drive click ripples on the main run loop and honor elapsed time at 30 FPS.
+  Adapted from dviersel's [PR #1](https://github.com/nikhilbhansali/mac-mouse-highlighter/pull/1)
+  (2aea17e), with live frame-rate changes and regression tests.
+
 ## [1.0.0] - 2024
 
 ### Added

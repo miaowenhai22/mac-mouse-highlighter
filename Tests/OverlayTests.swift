@@ -21,6 +21,39 @@ struct OverlayTests {
         print("Passed", frame, "scale", scale)
     }
 
+    static func checkRipples() {
+        let settings = SettingsManager.shared
+        let old = (settings.targetFrameRate, settings.clickEffect, settings.isClickEffectEnabled,
+                   settings.effectDuration, settings.highlightStyle)
+        defer {
+            (settings.targetFrameRate, settings.clickEffect, settings.isClickEffectEnabled,
+             settings.effectDuration, settings.highlightStyle) = old
+        }
+        settings.highlightStyle = .circle
+        settings.isClickEffectEnabled = true
+        settings.clickEffect = .ripple
+        settings.effectDuration = 0.4
+        settings.targetFrameRate = 60
+        let view = HighlightView(frame: NSRect(x: 0, y: 0, width: 320, height: 240))
+        func count() -> Int {
+            let effects = Mirror(reflecting: view).descendant("activeClickEffects")!
+            return Mirror(reflecting: effects).children.count
+        }
+        for fps in [30, 60, 30] {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.7))
+            settings.targetFrameRate = fps
+            for _ in 0..<8 {
+                view.triggerClickEffect(at: NSPoint(x: 80, y: 60), button: .left)
+            }
+            precondition(count() == 8)
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.15))
+            precondition(count() == 8)
+            settings.targetFrameRate = fps == 30 ? 60 : 30
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+            precondition(count() == 0, "Residual click ripples")
+        }
+    }
+
     static func main() {
         _ = NSApplication.shared
         print("Simulated arrangements and sample scales with a real borderless window")
@@ -100,6 +133,7 @@ struct OverlayTests {
         checkStationaryCursor("re-enable")
         // Distinguish stale cursor state from compilation or setup failures.
         if missing > 0 { exit(Int32(40 + missing)) }
+        checkRipples()
         print("Stationary cursor and display geometry checks passed")
     }
 }
