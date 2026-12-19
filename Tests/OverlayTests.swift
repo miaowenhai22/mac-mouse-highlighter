@@ -21,6 +21,85 @@ struct OverlayTests {
         print("Passed", frame, "scale", scale)
     }
 
+    final class Probe: AnimationControllerDelegate {
+        var ticks = 0
+        var lastTick = 0.0
+        var elapsed = 0.0
+        func animationTick(deltaTime: TimeInterval) {
+            precondition(Thread.isMainThread && deltaTime >= 0)
+            lastTick = ProcessInfo.processInfo.systemUptime
+            ticks += 1
+            elapsed += deltaTime
+        }
+    }
+
+    static func checkTimer() {
+        let settings = SettingsManager.shared
+        let old = (settings.targetFrameRate, settings.highlightStyle)
+        defer { (settings.targetFrameRate, settings.highlightStyle) = old }
+        settings.highlightStyle = .circle
+        settings.targetFrameRate = 30
+        let probe = Probe()
+        let driver = AnimationController()
+        driver.delegate = probe
+        driver.setHasActiveAnimations(true)
+        driver.start()
+        for fps in [30, 60, 30] {
+            settings.targetFrameRate = fps
+            // Let pending AppKit work drain and observe the new cadence before sampling.
+            let initialTicks = probe.ticks
+            let deadline = Date(timeIntervalSinceNow: 3)
+            while probe.ticks < initialTicks + 4 && Date() < deadline {
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            }
+            precondition(probe.ticks >= initialTicks + 4)
+            // Each delta spans two callbacks, so measure between the same callback boundaries.
+            let start = probe.lastTick
+            probe.ticks = 0
+            probe.elapsed = 0
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
+            let seconds = probe.lastTick - start
+            let rate = Double(probe.ticks) / seconds
+            print("Target", fps, "measured", rate, "elapsed", probe.elapsed, "seconds", seconds, "ticks", probe.ticks)
+            fflush(stdout)
+            precondition(abs(rate - Double(fps)) < Double(fps) * 0.2)
+            precondition(abs(probe.elapsed - seconds) < 0.08)
+        }
+        driver.notifyActivity()
+        driver.setHasActiveAnimations(false)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.7))
+        let paused = probe.ticks
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        precondition(probe.ticks == paused)
+        driver.notifyActivity()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        precondition(probe.ticks > paused)
+        driver.stop()
+        print("Idle pause and resume passed")
+    }
+
+    static func checkRelease(_ controller: OverlayWindowController) {
+        for _ in 1...10 {
+            weak var window: NSWindow?
+            weak var view: HighlightView?
+            weak var driver: AnimationController?
+            weak var timer: Timer?
+            autoreleasepool {
+                controller.setupOverlays()
+                window = NSApp.windows.first { $0.isVisible && $0.contentView is HighlightView }
+                view = window!.contentView as? HighlightView
+                driver = Mirror(reflecting: view!).descendant("animationController") as? AnimationController
+                timer = Mirror(reflecting: driver!).descendant("timer", "some") as? Timer
+                precondition(timer != nil)
+                controller.setupOverlays()
+            }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+            precondition(window == nil && view == nil && driver == nil && timer == nil,
+                         "Retained window \(window != nil), view \(view != nil), driver \(driver != nil), timer \(timer != nil)")
+        }
+        print("10 rebuilds released sampled windows, views, animation controllers and timers")
+    }
+
     static func checkRipples() {
         let settings = SettingsManager.shared
         let old = (settings.targetFrameRate, settings.clickEffect, settings.isClickEffectEnabled,
@@ -52,6 +131,25 @@ struct OverlayTests {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
             precondition(count() == 0, "Residual click ripples")
         }
+        // Reuse the same bitmap so stale pixels survive if draw fails to clear them.
+        let bitmap = CGContext(data: nil, width: 320, height: 240, bitsPerComponent: 8,
+                               bytesPerRow: 1280, space: CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        func hasPixels() -> Bool {
+            NSGraphicsContext.saveGraphicsState()
+            defer { NSGraphicsContext.restoreGraphicsState() }
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: bitmap, flipped: false)
+            view.draw(view.bounds)
+            return UnsafeRawBufferPointer(start: bitmap.data, count: 1280 * 240).contains { $0 != 0 }
+        }
+        for _ in 0..<12 {
+            view.triggerClickEffect(at: NSPoint(x: 160, y: 120), button: .left)
+            precondition(hasPixels())
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+        precondition(count() == 0 && !hasPixels())
+        print("Rapid and continuous clicks cleared state and bitmap")
     }
 
     static func main() {
@@ -133,6 +231,19 @@ struct OverlayTests {
         checkStationaryCursor("re-enable")
         // Distinguish stale cursor state from compilation or setup failures.
         if missing > 0 { exit(Int32(40 + missing)) }
+        let cursor = NSEvent.mouseLocation
+        controller.updateMousePosition(cursor)
+        let activeWindow = NSApp.windows.first {
+            $0.isVisible && $0.contentView is HighlightView && $0.frame.contains(cursor)
+        }!
+        let activeView = activeWindow.contentView!
+        let position = Mirror(reflecting: activeView).descendant("mousePosition") as! NSPoint
+        let actual = activeWindow.convertPoint(toScreen: activeView.convert(position, to: nil))
+        precondition(abs(actual.x - cursor.x) <= 0.5 && abs(actual.y - cursor.y) <= 0.5)
+        print("Live cursor and overlay", cursor, actual)
+        checkRelease(controller)
+        controller.removeAllOverlays()
+        checkTimer()
         checkRipples()
         print("Stationary cursor and display geometry checks passed")
     }

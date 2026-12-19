@@ -1,197 +1,28 @@
-# Mac Cursor Highlighter Thingy
+# Mac Mouse Highlighter · Unofficial Community Build
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![macOS](https://img.shields.io/badge/macOS-12.0%2B%20Monterey-blue)](https://www.apple.com/macos/)
-[![Platform](https://img.shields.io/badge/Platform-Universal%20Binary-green)](https://developer.apple.com/documentation/apple-silicon/building-a-universal-macos-binary)
+This community-maintained fork of [Mac Cursor Highlighter Thingy](https://github.com/nikhilbhansali/mac-mouse-highlighter) by **Nikhil Bhansali** highlights the pointer and animates clicks on macOS. This distribution is maintained independently of upstream.
 
-A native macOS app that adds visual highlights around the mouse cursor and animated click effects, perfect for screen recordings, presentations, and demos.
+## Download and install
 
-## Why I Built This
+[Release v1.0.0-community.1](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/tag/v1.0.0-community.1) · [DMG](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64.dmg) · [ZIP](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64.zip) · [SHA256SUMS](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64-SHA256SUMS)
 
-Ever tried to record a tutorial or do a live demo and your audience just... loses your cursor? I've been there countless times. "Where's the mouse?" "Can you click that again?" "I couldn't see where you clicked."
+1. Download the DMG or ZIP and the checksum file. Compare the corresponding entry with the output of `shasum -a 256` followed by the downloaded archive path.
+2. Quit other mouse highlighters. Open the disk image or extract the ZIP, then copy **MouseHighlighter-Community-Preview.app** into Applications. The local preview name is retained to keep this app separate from the original.
+3. Launch the app. Use its circular menu bar icon to control highlighting and click effects. Control–Option–Command–H toggles highlighting.
 
-It's such a simple problem, but surprisingly annoying. I just wanted a quick way to highlight my mouse cursor - nothing fancy, just something that works. Most solutions out there were either paid apps with way more features than I needed, or janky utilities that hadn't been updated since 2015.
+The app is locally **ad-hoc signed**, without Developer ID or Apple notarization. Gatekeeper may block downloaded copies. Verify the source and checksums before opening. Keep macOS security protections enabled.
 
-So I built this. A simple, native Mac app that does one thing well: makes your cursor visible. Whether you're recording a screencast, presenting to your team, or helping someone over a screen share, you'll never lose your cursor again.
+## What changed
 
-It's free, it's open source, and it just works. Hope it helps you as much as it helps me.
+- Restore the current pointer position on launch, after rebuilding display overlays and when re-enabling highlighting. See [upstream PR #4](https://github.com/nikhilbhansali/mac-mouse-highlighter/pull/4).
+- Advance click ripples on the main run loop using elapsed time. Apply 30/60 FPS changes during animation. Thanks to **dviersel** for [PR #1](https://github.com/nikhilbhansali/mac-mouse-highlighter/pull/1), adapted here with additional timing and regression coverage.
 
-## Download
+Tested on **Intel x86_64, macOS 12.7.6, Xcode 14.2** with a Retina display and a 1× external display above it. Other placements were simulated. The Universal binary includes arm64, which has not been run on Apple Silicon. We did not reproduce the older persistent vertical offset on the upstream baseline.
 
-Download the latest release from [GitHub Releases](../../releases).
+[Community source](https://github.com/miaowenhai22/mac-mouse-highlighter/tree/release/community-preview) · [Original documentation](https://github.com/nikhilbhansali/mac-mouse-highlighter/blob/385412eeb4c75b272a19b4eda1d7ae739c8f7b85/README.md) · [MIT license](LICENSE)
 
-> **Note:** Since this app is not notarized, macOS will show a security warning. See [Installation](#installation) for how to open it.
+## 中文说明
 
-## Features
+这是基于 Nikhil Bhansali 原项目独立维护的非官方社区版。启动、显示器配置变化及重新启用时会恢复指针位置。感谢 dviersel 提供波纹残留修复思路，本版还调整了 30/60 FPS 动画计时和动态切换。
 
-### Highlight Styles
-- **Circle** - A soft, filled circle that follows your cursor with gradient effect
-- **Spotlight** - Dims the entire screen except for a spotlight around the cursor
-- **Ring** - A glowing ring outline around the cursor
-
-### Click Effects
-- **Ripple** - An expanding circle that fades out from the click location
-- **Color Flash** - A brief flash of color at the click point
-- **Shrink & Bounce** - The highlight shrinks then bounces back with a spring effect
-
-### App Features
-- Menu bar icon with quick access to settings
-- Optional dock icon presence
-- Launch at login support
-- Customizable colors, sizes, and opacity
-- Works across all displays
-- Low CPU usage with smooth 60fps animations
-
-## Requirements
-
-- **macOS:** 12.0 (Monterey) or later
-- **Architecture:** Universal Binary (Intel & Apple Silicon)
-- **Permissions:** Input Monitoring (required for mouse tracking)
-
-## Installation
-
-### From GitHub Releases (Recommended)
-
-1. Download the latest `.dmg` from [Releases](../../releases)
-2. Open the DMG and drag the app to Applications
-3. **Important:** Right-click the app and select "Open" (required for first launch)
-4. Click "Open" in the security dialog
-5. Grant Input Monitoring permission when prompted
-
-### Opening Unsigned Apps
-
-Since this app is distributed outside the Mac App Store and is not notarized, macOS Gatekeeper will block it. To open:
-
-**Method 1: Right-click → Open**
-1. Right-click (or Control-click) the app
-2. Select "Open" from the context menu
-3. Click "Open" in the dialog
-
-**Method 2: System Settings**
-1. Try to open the app normally (it will be blocked)
-2. Go to System Settings → Privacy & Security
-3. Scroll down and click "Open Anyway"
-
-## Usage
-
-### Menu Bar
-Click the menu bar icon to:
-- Toggle the highlighter on/off
-- Change highlight style
-- Change click effect
-- Open settings
-
-### Settings
-Access detailed settings through the menu bar or by clicking the dock icon:
-
-**General Tab**
-- Enable/disable the highlighter
-- Launch at login
-- Show/hide dock icon
-
-**Highlight Tab**
-- Choose highlight style (Circle, Spotlight, Ring)
-- Set highlight color
-- Adjust size and opacity
-- Style-specific settings (spotlight dim level, ring glow intensity)
-
-**Effects Tab**
-- Choose click effect (None, Ripple, Color Flash, Shrink & Bounce)
-- Adjust effect duration
-
-## Permissions
-
-Mac Cursor Highlighter Thingy requires **Input Monitoring** permission to track mouse movement and clicks. This is a macOS privacy feature that ensures apps can only access this data with your explicit consent.
-
-To grant permission:
-1. Go to System Settings → Privacy & Security → Input Monitoring
-2. Enable the toggle for Mac Cursor Highlighter Thingy
-3. Restart the app if needed
-
-### Why is App Sandbox Disabled?
-
-This app requires `CGEventTap` to monitor mouse events globally, which is incompatible with App Sandbox. The app only uses `.listenOnly` mode and cannot inject or modify input events.
-
-## Building from Source
-
-### Prerequisites
-- Xcode 15.0 or later
-- macOS 12.0 SDK or later
-
-### Steps
-
-```bash
-# Clone the repository
-git clone https://github.com/nikhilbhansali/mac-mouse-highlighter.git
-cd mac-mouse-highlighter
-
-# Open in Xcode
-open MouseHighlighter.xcodeproj
-
-# Build and run (Cmd+R)
-```
-
-### Building Universal Binary
-
-```bash
-xcodebuild -project MouseHighlighter.xcodeproj \
-  -scheme "MouseHighlighter" \
-  -configuration Release \
-  -arch arm64 -arch x86_64 \
-  ONLY_ACTIVE_ARCH=NO
-
-# Verify architectures
-lipo -info "build/Release/Mac Cursor Highlighter Thingy.app/Contents/MacOS/Mac Cursor Highlighter Thingy"
-# Should output: Architectures in the fat file: arm64 x86_64
-```
-
-### Generating App Icons
-
-A Swift script is included to generate app icons:
-```bash
-swift generate_icon.swift MouseHighlighter/Resources/Assets.xcassets/AppIcon.appiconset
-```
-
-## Project Structure
-
-```
-MouseHighlighter/
-├── App/
-│   ├── AppDelegate.swift           # App lifecycle, permissions
-│   └── Info.plist                  # App configuration
-├── Core/
-│   ├── MouseEventMonitor.swift     # Global mouse tracking
-│   ├── PermissionsManager.swift    # Input Monitoring permissions
-│   └── SettingsManager.swift       # UserDefaults persistence
-├── Overlay/
-│   ├── OverlayWindowController.swift  # Transparent overlay windows
-│   ├── HighlightView.swift         # Main rendering view
-│   └── AnimationController.swift   # 60fps display link
-├── Highlights/
-│   ├── CircleHighlight.swift       # Filled circle renderer
-│   ├── SpotlightHighlight.swift    # Screen dim with cutout
-│   └── RingHighlight.swift         # Glowing ring renderer
-├── ClickEffects/
-│   ├── RippleEffect.swift          # Expanding fade-out circle
-│   ├── ColorFlashEffect.swift      # Brief color change
-│   └── ShrinkBounceEffect.swift    # Spring animation
-├── UI/
-│   ├── MenuBarController.swift     # Status bar icon + dropdown
-│   └── SettingsView.swift          # SwiftUI settings window
-└── Resources/
-    └── Assets.xcassets             # App icons
-```
-
-## Contributing
-
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Built with SwiftUI and AppKit
-- Uses Core Graphics for efficient rendering
-- Icon generated programmatically
+在 Intel Mac 的 macOS 12.7.6 上实测了上方外接屏。其他方向使用模拟窗口验证，arm64 尚未实机运行。下载上方 DMG 或 ZIP 并核对校验值，退出旧版，打开镜像或解压后将应用复制到“应用程序”。本版仅使用本地临时签名，未经 Apple 公证，系统可能拦截下载的应用。请保持系统安全保护开启。
