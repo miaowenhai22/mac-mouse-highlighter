@@ -4,7 +4,9 @@ This community-maintained fork of [Mac Cursor Highlighter Thingy](https://github
 
 ## Download and install
 
-[Release v1.0.0-community.1](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/tag/v1.0.0-community.1) · [DMG](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64.dmg) · [ZIP](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64.zip) · [SHA256SUMS](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0-community.1-universal-x86_64-arm64-SHA256SUMS)
+The DMG and ZIP each include both Intel and Apple Silicon builds. Only Intel Macs have been tested.
+
+[Release v1.0.0-community.1](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/tag/v1.0.0-community.1) · [DMG](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0.dmg) · [ZIP](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/MouseHighlighter-v1.0.0.zip) · [SHA256SUMS](https://github.com/miaowenhai22/mac-mouse-highlighter/releases/download/v1.0.0-community.1/SHA256SUMS)
 
 1. Download the DMG or ZIP and the checksum file. Compare the corresponding entry with the output of `shasum -a 256` followed by the downloaded archive path.
 2. Quit other mouse highlighters. Open the disk image or extract the ZIP, then copy **MouseHighlighter-Community-Preview.app** into Applications. The local preview name is retained to keep this app separate from the original.
